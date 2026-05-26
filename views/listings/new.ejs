@@ -1,7 +1,6 @@
 <% layout("layouts/boilerplate.ejs") %>
-<body>
     <div class="row">
-        <div class="col-8 offset-2">
+        <div class="col-12 col-md-8 offset-md-2">
             <br>
             <br>
     <h3>Create a new list </h3>
@@ -25,13 +24,13 @@
         </div>
          
         <div class="row">
-             <div class="mb-3 col-md-4">
+             <div class="mb-3 col-12 col-md-4">
             <label for="price" class="form-label">Price</label>
          <input type="number"  name="listing[price]" placeholder="1200" class="form-control" required>
          <div class="invalid-feedback">enter valid price</div>
         </div>
 
-           <div class="mb-3 col-md-8">
+           <div class="mb-3 col-12 col-md-8">
            <label for="country" class="form-label">Country</label>
            <input type="text" name="listing[country]" placeholder="india" class="form-control" required>
            <div class="invalid-feedback">enter valid  country</div>
@@ -51,9 +50,8 @@
         
         <button class="btn btn-dark add-btn mt-3">submit</button>
     </form>
-    <br>
-    <br>
+        <div class="mt-4"></div>
     </div>
     </div>
     
-</body>
+
