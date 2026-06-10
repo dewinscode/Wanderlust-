@@ -71,6 +71,7 @@ listingSchema.index({
   location: "text",
   country: "text",
 });
+listingSchema.index({ geometry: "2dsphere" });
 
 listingSchema.post("findOneAndDelete", async (listing) => {
   if (listing) {

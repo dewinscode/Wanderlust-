@@ -37,12 +37,24 @@
 </section>
 
 <% if (query || selectedCategory) { %>
-  <div class="results-summary">
-    <p class="mb-0">
-      <strong><%= allListing.length %></strong>
-      <%= allListing.length === 1 ? "stay" : "stays" %>
-      <%= query ? 'matching "' + query + '"' : "" %>
-    </p>
+  <div class="results-summary <%= nearbySearch ? "nearby-results-summary" : "" %>">
+    <div>
+      <% if (nearbySearch) { %>
+        <p class="results-kicker mb-1">
+          No exact stays found for "<%= query %>"
+        </p>
+        <p class="mb-0">
+          <strong><%= allListing.length %> nearby stays</strong>
+          closest to <%= nearbySearch.placeName %>
+        </p>
+      <% } else { %>
+        <p class="mb-0">
+          <strong><%= allListing.length %></strong>
+          <%= allListing.length === 1 ? "stay" : "stays" %>
+          <%= query ? 'matching "' + query + '"' : "" %>
+        </p>
+      <% } %>
+    </div>
     <a href="/listings">Clear filters</a>
   </div>
 <% } %>
@@ -63,6 +75,11 @@
           <div class="card-body">
             <p class="card-text mb-1"><strong><%= listing.title %></strong></p>
             <p class="listing-location mb-1"><%= listing.location %>, <%= listing.country %></p>
+            <% if (nearbySearch && typeof listing.distanceKm === "number") { %>
+              <p class="listing-distance mb-1">
+                About <%= listing.distanceKm.toLocaleString("en-IN") %> km from your search
+              </p>
+            <% } %>
             <p class="mb-0">
               <strong
                 class="listing-price"

@@ -35,6 +35,31 @@ const getGeometry = async (location, country) => {
   return feature.geometry;
 };
 
+const getSearchPlace = async (query) => {
+  try {
+    const response = await geocodingClient
+      .forwardGeocode({
+        query,
+        limit: 1,
+        types: [
+          "country",
+          "region",
+          "district",
+          "place",
+          "locality",
+          "neighborhood",
+        ],
+      })
+      .send();
+
+    const feature = response.body.features[0];
+    return feature && feature.relevance >= 0.75 ? feature : null;
+  } catch (error) {
+    console.error(`Could not geocode search "${query}":`, error.message);
+    return null;
+  }
+};
+
 module.exports.index = async (req, res) => {
   const query = String(req.query.q || "").trim().slice(0, 100);
   const requestedCategory = String(req.query.category || "").trim();
@@ -56,12 +81,53 @@ module.exports.index = async (req, res) => {
     ];
   }
 
-  const allListing = await Listing.find(filters).sort({ _id: -1 });
+  let allListing = await Listing.find(filters).sort({ _id: -1 }).lean();
+  let nearbySearch = null;
+
+  if (query && allListing.length === 0) {
+    const searchPlace = await getSearchPlace(query);
+
+    if (searchPlace) {
+      const geoQuery = selectedCategory
+        ? { category: selectedCategory }
+        : {};
+
+      allListing = await Listing.aggregate([
+        {
+          $geoNear: {
+            near: {
+              type: "Point",
+              coordinates: searchPlace.center,
+            },
+            distanceField: "distanceMeters",
+            spherical: true,
+            query: geoQuery,
+          },
+        },
+        { $limit: 3 },
+        {
+          $addFields: {
+            distanceKm: {
+              $round: [{ $divide: ["$distanceMeters", 1000] }, 0],
+            },
+          },
+        },
+      ]);
+
+      if (allListing.length > 0) {
+        nearbySearch = {
+          placeName: searchPlace.place_name,
+        };
+      }
+    }
+  }
+
   res.render("listings/index.ejs", {
     allListing,
     categories,
     selectedCategory,
     query,
+    nearbySearch,
   });
 };
 

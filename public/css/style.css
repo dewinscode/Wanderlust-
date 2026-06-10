@@ -224,6 +224,16 @@ body {
     font-weight: 600;
 }
 
+.nearby-results-summary {
+    background: #fff4f5;
+    border: 1px solid #ffd3d6;
+}
+
+.results-kicker {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
 /* Cards */
 
 .listing-links {
@@ -259,6 +269,12 @@ body {
 .listing-location {
     color: var(--muted);
     font-size: 0.9rem;
+}
+
+.listing-distance {
+    color: var(--brand);
+    font-size: 0.82rem;
+    font-weight: 600;
 }
 
 .card-img-overlay {
