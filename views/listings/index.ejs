@@ -1,120 +1,85 @@
 <% layout("layouts/boilerplate.ejs") %>
-<style>
-  #filters{
-   display: flex;
-   flex-wrap: wrap;
-  align-items: center;
-  }
-  .filter{
-    text-align: center;
-    margin-right: 2rem;
-    margin-top: 2rem;
-    opacity: 0.7;
 
-  }
-  .filter:hover{
-  opacity: 1;
-  cursor: pointer;
-  }
-  .filter p{
-    font-size: 0.8rem;
-  }
-  .tax-info{
-    display: none;
-  }
-  .tax-toggel{
-    border: 1px solid black;
-    border-radius: 1rem;
-    height: 3rem;
-    padding: 1rem;
-    margin-left: 2rem;
-    display: flex;
-    align-items: center;
-  }
-</style>
-<body>
-    <!-- <h3>All Listings</h3> -->
-    <!-- <form method="get" action="/listings/new"><button>create new listings</button></form> -->
-     <div id="filters">
-      <div class="filter">
-        <div><i class="fa-solid fa-fire"></i></div>
-        <p>Trending</p>
-      </div>
-       <div class="filter">
-        <div><i class="fa-solid fa-mountain-city"></i></div>
-        <p>iconic cities</p>
-      </div>
-      <div class="filter">
-        <div><i class="fa-solid fa-mountain"></i></div>
-        <p>mountain</p>
-      </div>
-      <div class="filter">
-        <div><i class="fa-brands fa-fort-awesome"></i></div>
-        <p>castels</p>
-      </div>
-      <div class="filter">
-        <div><i class="fa-solid fa-water-ladder"></i> </div>
-        <p>amazing pools</p>
-      </div>
-       <div class="filter">
-        <div><i class="fa-solid fa-tractor"></i> </div>
-        <p>farm</p>
-      </div>
-       <div class="filter">
-        <div><i class="fa-solid fa-campground"></i> </div>
-        <p>camping</p>
-      </div>
-       <div class="filter">
-        <div><i class="fa-solid fa-snowflake"></i> </div>
-        <p>arctic</p>
-      </div>
-       <div class="filter">
-        <div><i class="fa-solid fa-igloo"></i></div>
-        <p>domes</p>
-      </div>
-       <div class="filter">
-        <div><i class="fa-solid fa-sailboat"></i> </div>
-        <p>boats</p>
-      </div>
-      <div class="tax-toggel">
-        <div class="form-check-reverse form-switch">
-  <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-  <label class="form-check-label" for="switchCheckDefault">display total after taxes </label>
-</div>
-      </div>
-     </div>
-     <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1">
-  <%    for(listing of allListing){ %>
-    <a href="/listings/<%= listing._id %>" class="listing-links">
-<div class="card col listings-card" >
-  <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height: 20rem;">
+<section class="explore-toolbar" aria-label="Listing categories and price options">
+  <div class="filters-scroll" id="filters">
+    <a
+      class="filter <%= selectedCategory === "" ? "active" : "" %>"
+      href="/listings<%= query ? "?q=" + encodeURIComponent(query) : "" %>"
+      aria-current="<%= selectedCategory === "" ? "page" : "false" %>"
+    >
+      <div><i class="fa-solid fa-compass"></i></div>
+      <span>All</span>
+    </a>
 
-  <div class="card-img-overlay">  </div>
-  
-  <div class="card-body">
-    <p class="card-text"><b><%= listing.title %></b> <br />
-     &#8377;<%=listing.price.toLocaleString("en-IN") %>/night   
-     <i class="tax-info">&nbsp; &nbsp; +18% gst</i>
-
-    </p>
+    <% for (const category of categories) { %>
+      <a
+        class="filter <%= selectedCategory === category.value ? "active" : "" %>"
+        href="/listings?category=<%= category.value %><%= query ? "&q=" + encodeURIComponent(query) : "" %>"
+        aria-current="<%= selectedCategory === category.value ? "page" : "false" %>"
+      >
+        <div><i class="<%= category.icon %>"></i></div>
+        <span><%= category.label %></span>
+      </a>
+    <% } %>
   </div>
-</div>
-</a>
-   <%  } %>
-</div>
-</body>
-<script>
-  let taxSwitch=document.getElementById("switchCheckDefault");
-  taxSwitch.addEventListener("click",()=>{
-    console.log("clicked");
-  let taxInfo= document.getElementsByClassName("tax-info");
-  for(info of taxInfo){
-    if(info.style.display != "inline"){
-      info.style.display="inline";
-    }else{
-      info.style.display="none";
-    }
-  }
-  
-});
-</script>
+
+  <div class="tax-toggle">
+    <div class="form-check form-switch mb-0">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        id="taxSwitch"
+      >
+      <label class="form-check-label" for="taxSwitch">Display total after taxes</label>
+    </div>
+  </div>
+</section>
+
+<% if (query || selectedCategory) { %>
+  <div class="results-summary">
+    <p class="mb-0">
+      <strong><%= allListing.length %></strong>
+      <%= allListing.length === 1 ? "stay" : "stays" %>
+      <%= query ? 'matching "' + query + '"' : "" %>
+    </p>
+    <a href="/listings">Clear filters</a>
+  </div>
+<% } %>
+
+<% if (allListing.length > 0) { %>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <% for (const listing of allListing) { %>
+      <a href="/listings/<%= listing._id %>" class="listing-links">
+        <article class="card listings-card h-100">
+          <img
+            src="<%= listing.image.url %>"
+            class="card-img-top listing-card-image"
+            alt="<%= listing.title %>"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1200&amp;q=80';"
+          >
+          <div class="card-img-overlay" aria-hidden="true"></div>
+          <div class="card-body">
+            <p class="card-text mb-1"><strong><%= listing.title %></strong></p>
+            <p class="listing-location mb-1"><%= listing.location %>, <%= listing.country %></p>
+            <p class="mb-0">
+              <strong
+                class="listing-price"
+                data-base-price="<%= listing.price %>"
+              >&#8377;<%= listing.price.toLocaleString("en-IN") %></strong>/night
+              <span class="tax-info"> total with GST</span>
+            </p>
+          </div>
+        </article>
+      </a>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="empty-state">
+    <i class="fa-regular fa-compass" aria-hidden="true"></i>
+    <h2>No stays found</h2>
+    <p>Try another destination or clear the selected category.</p>
+    <a href="/listings" class="btn search-btn">View all listings</a>
+  </div>
+<% } %>

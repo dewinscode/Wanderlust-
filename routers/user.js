@@ -26,6 +26,6 @@ router
 
 // logout route
 router.route("/logout")
-  .get(userController.logoutUser);
+  .post(userController.logoutUser);
 
 module.exports = router;

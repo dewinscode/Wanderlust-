@@ -1,45 +1,80 @@
 
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
-const Review =require("./review.js");
+const Review = require("./review.js");
+const { categoryValues } = require("../utils/categories.js");
+
+const defaultImageUrl =
+  "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80";
+
 const listingSchema = new Schema({
-  title: { type: String, required: true },
-  description: String,
+  title: { type: String, required: true, trim: true },
+  description: { type: String, required: true, trim: true },
   image: {
     filename: String,
     url: {
       type: String,
-      default: "https://images.unsplash.com/photo-1625505826533-5c80aca7d157?...",
-      set: (v) => v === "" ? "https://images.unsplash.com/photo-1625505826533-5c80aca7d157?..." : v,
+      default: defaultImageUrl,
+      set: (value) => (value === "" ? defaultImageUrl : value),
     },
   },
-  price: Number,
-  location: String,
-  country: String,
-  reviews:[{
-    type: Schema.Types.ObjectId,
-    ref:"Review"
-  }],
-  owner:{
-    type: Schema.Types.ObjectId,
-    ref:"User"
-  },
-  geometry:{
-    type: {
+  price: { type: Number, required: true, min: 0 },
+  location: { type: String, required: true, trim: true },
+  country: { type: String, required: true, trim: true },
+  category: {
     type: String,
-    enum: ['Point'],
-    required: true
+    enum: categoryValues,
+    default: "trending",
+    index: true,
   },
-  coordinates: {
-    type: [Number],
-    required: true
+  seedKey: {
+    type: String,
+    unique: true,
+    sparse: true,
   },
-}
+  reviews: [
+    {
+      type: Schema.Types.ObjectId,
+      ref: "Review",
+    },
+  ],
+  owner: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
+  geometry: {
+    type: {
+      type: String,
+      enum: ["Point"],
+      required: true,
+    },
+    coordinates: {
+      type: [Number],
+      required: true,
+      validate: {
+        validator: (coordinates) =>
+          coordinates.length === 2 &&
+          coordinates[0] >= -180 &&
+          coordinates[0] <= 180 &&
+          coordinates[1] >= -90 &&
+          coordinates[1] <= 90,
+        message: "Geometry coordinates must be a valid longitude and latitude.",
+      },
+    },
+  },
+});
+
+listingSchema.index({
+  title: "text",
+  description: "text",
+  location: "text",
+  country: "text",
 });
 
 listingSchema.post("findOneAndDelete", async (listing) => {
-  if(listing){
-  await Review.deleteMany({_id : {$in: listing.reviews}});
+  if (listing) {
+    await Review.deleteMany({ _id: { $in: listing.reviews } });
   }
 });
 

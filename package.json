@@ -32,7 +32,8 @@
   },
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "seed": "node init/index.js"
   },
   "keywords": [],
   "author": "yuvraj singh",

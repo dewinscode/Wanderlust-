@@ -1,30 +1,31 @@
 <% layout("layouts/boilerplate.ejs") %>
 <script>
     const mapToken= "<%= process.env.MAP_TOKEN%>";
-    const listing = <%- JSON.stringify(listing) %>;
+    const listing = <%- JSON.stringify(listing).replace(/</g, "\\u003c") %>;
 </script>
-<body>
     <div class="row mt-3">
         <div class="col-12 col-md-8 offset-md-2">
             <h3><%= listing.title %></h3>
         </div>
 
         <div class="card col-12 col-md-8 offset-md-2 show-card listings-card">
-            <img src="<%= listing.image.url %>" class="card-img-top show-img" alt="listing_image">
+            <img
+                src="<%= listing.image.url %>"
+                class="card-img-top show-img"
+                alt="<%= listing.title %>"
+                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1200&amp;q=80';"
+            >
             <div class="card-body">
-                <p class="card-text">
-                    <p><i>Owned by - <%= listing.owner.username %></i></p>
-                    <%= listing.description %> <br>
-                    &#8377;<%= listing.price.toLocaleString("en-IN") %> <br>
-                    <%= listing.location %> <br>
-                    <%= listing.country %>
-                </p>
+                <p><i>Hosted by <%= listing.owner ? listing.owner.username : "Wanderlust" %></i></p>
+                <p class="card-text"><%= listing.description %></p>
+                <p class="mb-0">&#8377;<%= listing.price.toLocaleString("en-IN") %> / night</p>
+                <p><%= listing.location %>, <%= listing.country %></p>
             </div>
         </div>
 
         <br>
 
-        <% if (currUser && currUser._id.equals(listing.owner._id)) { %>
+        <% if (currUser && listing.owner && currUser._id.equals(listing.owner._id)) { %>
             <div class="btns">
                 <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark col-1 offset-3 edit-btn">edit</a>
                 <form method="post" action="/listings/<%= listing._id %>?_method=DELETE">
@@ -42,8 +43,8 @@
 
                     <fieldset class="starability-slot">
                         <legend>Rating:</legend>
-                        <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" checked aria-label="No rating." />
-                        <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                        <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="" checked disabled aria-label="No rating selected." />
+                        <input type="radio" id="first-rate1" name="review[rating]" value="1" required />
                         <label for="first-rate1" title="Terrible">1 star</label>
                         <input type="radio" id="first-rate2" name="review[rating]" value="2" />
                         <label for="first-rate2" title="Not good">2 stars</label>
@@ -71,7 +72,7 @@
                 <% for (let review of listing.reviews) { %>
                     <div class="card col-12 col-md-5 ms-md-3 mb-3">
                         <div class="card-body">
-                            <h5 class="card-title"><%= review.author.username %></h5>
+                            <h5 class="card-title"><%= review.author ? review.author.username : "Former user" %></h5>
                             <p class="starability-result" data-rating="<%= review.rating %>"></p>
                             <p class="card-text"><%= review.comment %></p>
                         </div>
@@ -90,5 +91,4 @@
              <div id="map"></div>
          </div>
     </div>
-</body>
 <script src="/js/map.js"></script>

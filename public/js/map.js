@@ -31,5 +31,13 @@ const map = new mapboxgl.Map({
 
 const marker =new mapboxgl.Marker({ color:"red" })
     .setLngLat(listing.geometry.coordinates)
-    .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(`<h4>${listing.location}</h4><P>Exact location provided after booking</p>`))
+    .setPopup((() => {
+        const popupContent = document.createElement("div");
+        const heading = document.createElement("h4");
+        const detail = document.createElement("p");
+        heading.textContent = listing.location;
+        detail.textContent = "Exact location provided after booking";
+        popupContent.append(heading, detail);
+        return new mapboxgl.Popup({ offset: 25 }).setDOMContent(popupContent);
+    })())
     .addTo(map);

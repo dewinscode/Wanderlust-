@@ -6,7 +6,7 @@ const User=require("../models/user");
 module.exports.signupUser=(req,res)=>{
 res.render("users/signup.ejs");
 };
-module.exports.signup=async(req,res)=>{
+module.exports.signup=async(req,res,next)=>{
     try {
 let{username,email,password}=req.body;
 const newUser = new User({username,email});

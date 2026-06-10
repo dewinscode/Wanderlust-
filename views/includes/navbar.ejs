@@ -1,52 +1,61 @@
-<style>
-  .search-btn{
-    background-color: #fe424d;
-    color: #fff;
-    border-radius: 25px;
-    padding: 0 1rem 0 1rem;
-  }
-  .search-btn:hover{
-    background-color: #fe424d;
-    color: #fff;
-  }
-  .search-btn i{
-    display: inline;
-  margin-right: 0.5rem;
-  }
-  .search-input{
-    border-radius: 25px;
-    padding: 0.5rem 3rem 0.5rem 3rem;
-    font-size: 1rem;
-  }
-</style>
-<nav class="navbar navbar-expand-md bg-body-light border-bottom sticky-top">
+<nav class="navbar navbar-expand-lg bg-body-light border-bottom sticky-top">
   <div class="container-fluid">
-    <a class="navbar-brand" href="/listings"><i class="fa-regular fa-compass"></i></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+    <a class="navbar-brand" href="/listings" aria-label="Wanderlust home">
+      <i class="fa-regular fa-compass"></i>
+      <span class="brand-name">Wanderlust</span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#mainNavigation"
+      aria-controls="mainNavigation"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+
+    <div class="collapse navbar-collapse" id="mainNavigation">
       <div class="navbar-nav">
         <a class="nav-link" href="/listings">Explore</a>
       </div>
-      <div class="navbar-nav ms-auto">
-        <form class="d-flex " role="search">
-        <input class="form-control me-2 search-input" type="search" placeholder="Search destinations"/>
-        <button class="btn search-btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i>Search</button>
+
+      <form class="navbar-search" role="search" method="GET" action="/listings">
+        <% if (typeof selectedCategory !== "undefined" && selectedCategory) { %>
+          <input type="hidden" name="category" value="<%= selectedCategory %>">
+        <% } %>
+        <label class="visually-hidden" for="destinationSearch">Search destinations</label>
+        <input
+          id="destinationSearch"
+          class="form-control search-input"
+          name="q"
+          type="search"
+          value="<%= typeof query !== "undefined" ? query : "" %>"
+          placeholder="Search destinations"
+          autocomplete="off"
+        >
+        <button class="btn search-btn" type="submit">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <span>Search</span>
+        </button>
       </form>
-      </div>
-      <div class="navbar-nav ms-auto">
-       <a class="nav-link" href="/listings/new">Airbnb your home </a>
-        <% if (!currUser) {%>
-          <a class="nav-link"  href="/signup"><b>signup</b></a>
-        <a class="nav-link" href="/login"><b>login</b></a>
-        <%} %>
-        <% if (currUser) {%>
-          <a class="nav-link text-danger" href="/logout"><i class="fa fa-sign-out" aria-hidden="true"></i>log out</a>
 
-        <%} %>
+      <div class="navbar-nav account-links">
+        <a class="nav-link" href="/listings/new">List your home</a>
+        <% if (!currUser) { %>
+          <a class="nav-link" href="/signup"><strong>Sign up</strong></a>
+          <a class="nav-link" href="/login"><strong>Log in</strong></a>
+        <% } else { %>
+          <form class="logout-form" method="POST" action="/logout">
+            <button class="nav-link text-danger logout-button" type="submit">
+              <i class="fa fa-sign-out" aria-hidden="true"></i>
+              Log out
+            </button>
+          </form>
+        <% } %>
       </div>
-
     </div>
   </div>
 </nav>

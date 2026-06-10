@@ -3,36 +3,47 @@
         <div class="col-12 col-md-8 offset-md-2">
             <br>
             <br>
-    <h3>Create a new list </h3>
+    <h3>Create a new listing</h3>
     <form method="post" action="/listings" novalidate class=" needs-validation" enctype="multipart/form-data">
         <div class="mb-3">
         <label for="title" class="form-label">Title</label>
-        <input name="listing[title]" placeholder="Add a catchy title  " type="text" class="form-control" required>
+        <input id="title" name="listing[title]" placeholder="Add a catchy title" type="text" class="form-control" required>
         <div class="valid-feedback"> title looks good</div>
         </div>
         
         <div class="mb-3">
-            <label for="description" class="form-label">description</label>
-        <textarea name="listing[description]" class="form-control" required></textarea>
+            <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="listing[description]" class="form-control" required></textarea>
         <div class="invalid-feedback">description should be short </div>
         </div>
 
          <div class="mb-3">
-            <label for="image" class="form-label">upload listing Image</label>
-             <input type="file" name="listing[image]"class="form-control" required>
+            <label for="image" class="form-label">Upload listing image</label>
+             <input id="image" type="file" name="listing[image]" class="form-control" accept="image/png,image/jpeg,image/webp" required>
 
-        </div>
-         
+         </div>
+
+          <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <select id="category" name="listing[category]" class="form-select" required>
+              <option value="" selected disabled>Choose a category</option>
+              <% for (const category of categories) { %>
+                <option value="<%= category.value %>"><%= category.label %></option>
+              <% } %>
+            </select>
+            <div class="invalid-feedback">Choose a listing category.</div>
+          </div>
+
         <div class="row">
              <div class="mb-3 col-12 col-md-4">
             <label for="price" class="form-label">Price</label>
-         <input type="number"  name="listing[price]" placeholder="1200" class="form-control" required>
+         <input id="price" type="number" min="0" name="listing[price]" placeholder="1200" class="form-control" required>
          <div class="invalid-feedback">enter valid price</div>
         </div>
 
            <div class="mb-3 col-12 col-md-8">
            <label for="country" class="form-label">Country</label>
-           <input type="text" name="listing[country]" placeholder="india" class="form-control" required>
+           <input id="country" type="text" name="listing[country]" placeholder="India" class="form-control" required>
            <div class="invalid-feedback">enter valid  country</div>
        </div>
 
@@ -42,13 +53,13 @@
 
           <div class="mb-3">
              <label for="location" class="form-label">Location</label>
-             <input type="text" name="listing[location]" placeholder="jaipur,Rajasthan" class="form-control" required>
+             <input id="location" type="text" name="listing[location]" placeholder="Jaipur, Rajasthan" class="form-control" required>
              <div class="invalid-feedback">enter valid location</div>
           </div>
 
        
         
-        <button class="btn btn-dark add-btn mt-3">submit</button>
+        <button class="btn btn-dark add-btn mt-3">Create listing</button>
     </form>
         <div class="mt-4"></div>
     </div>

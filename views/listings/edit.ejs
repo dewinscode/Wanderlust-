@@ -1,57 +1,76 @@
 <% layout("layouts/boilerplate.ejs") %>
-    <div class="row mt-3">
-        <div class="col-12 col-md-8 offset-md-2">
-    <h3>Edit your list  </h3>
-    <form method="post" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
-        <div class="mb-3">
+
+<div class="row mt-3">
+  <div class="col-12 col-md-8 offset-md-2">
+    <h3>Edit your listing</h3>
+    <form
+      method="post"
+      action="/listings/<%= listing._id %>?_method=PUT"
+      novalidate
+      class="needs-validation"
+      enctype="multipart/form-data"
+    >
+      <div class="mb-3">
         <label for="title" class="form-label">Title</label>
-        <input name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required>
-        <div class="valid-feedback">title looks good </div>
-        </div>
-
-        <div class="mb-3" >
-        <label for="description" class="form-label">description</label>
-        <textarea name="listing[description]" class="form-control" required><%= listing.description %></textarea>
-        <div class="invalid-feedback">description should be short</div>
-        </div>
-
-        <div class="mb-3">
-        <label class="form-label">Current Image</label>
-         <div>
-        <img src="<%= listing.image.url.replace('/upload/', '/upload/w_300,h_200,c_fill,q_50/')%>" 
-         alt="Current listing image"
-      class="img-thumbnail"
-      style="width: 100%; max-width: 250px; height: 180px; object-fit: cover;">
-     </div>
-
-       <div class="mb-3">
-      <label for="image" class="form-label">Image</label>
-      <input type="file" name="listing[image]" value="<%= listing.image.url %>" class="form-control" required>
+        <input id="title" name="listing[title]" value="<%= listing.title %>" type="text" class="form-control" required>
+        <div class="invalid-feedback">Enter a title.</div>
       </div>
 
-        <div class="row">
+      <div class="mb-3">
+        <label for="description" class="form-label">Description</label>
+        <textarea id="description" name="listing[description]" class="form-control" required><%= listing.description %></textarea>
+        <div class="invalid-feedback">Enter a description.</div>
+      </div>
 
+      <div class="mb-3">
+        <label class="form-label">Current image</label>
+        <div>
+          <img
+            src="<%= listing.image.url.includes('/upload/') ? listing.image.url.replace('/upload/', '/upload/w_500,h_320,c_fill,q_auto/') : listing.image.url %>"
+            alt="Current image for <%= listing.title %>"
+            class="img-thumbnail current-listing-image"
+            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&amp;fit=crop&amp;w=1200&amp;q=80';"
+          >
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="image" class="form-label">Replace image (optional)</label>
+        <input id="image" type="file" name="listing[image]" class="form-control" accept="image/png,image/jpeg,image/webp">
+      </div>
+
+      <div class="row">
         <div class="mb-3 col-12 col-md-4">
-        <label for="price" class="form-label">Price</label>
-        <input type="number" name="listing[price]" value="<%= listing.price %>" class="form-control" required>
-        <div class="invalid-feedback">enter valid price</div>
+          <label for="price" class="form-label">Price</label>
+          <input id="price" type="number" min="0" name="listing[price]" value="<%= listing.price %>" class="form-control" required>
+          <div class="invalid-feedback">Enter a valid price.</div>
         </div>
 
         <div class="mb-3 col-12 col-md-8">
-        <label for="country" class="form-label">Country</label>
-        <input type="text" name="listing[country]" value="<%= listing.country %>" class="form-control" required>
-        <div class="invalid-feedback">enter valid country</div>
+          <label for="country" class="form-label">Country</label>
+          <input id="country" type="text" name="listing[country]" value="<%= listing.country %>" class="form-control" required>
+          <div class="invalid-feedback">Enter a country.</div>
         </div>
+      </div>
 
-        </div>
-        
-        <div class="mb-3">
+      <div class="mb-3">
         <label for="location" class="form-label">Location</label>
-        <input type="text" name="listing[location]" value="<%= listing.location %>" class="form-control" required>
-        <div class="invalid-feedback">enter valid location</div>
-        </div>
-          <br>
-        <button class="btn btn-dark edit-btn mt-4 mb-3">update</button>
+        <input id="location" type="text" name="listing[location]" value="<%= listing.location %>" class="form-control" required>
+        <div class="invalid-feedback">Enter a location.</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="category" class="form-label">Category</label>
+        <select id="category" name="listing[category]" class="form-select" required>
+          <% for (const category of categories) { %>
+            <option value="<%= category.value %>" <%= listing.category === category.value ? "selected" : "" %>>
+              <%= category.label %>
+            </option>
+          <% } %>
+        </select>
+      </div>
+
+      <button class="btn btn-dark edit-btn mt-2 mb-4">Update listing</button>
     </form>
-    </div>
-    </div>
+  </div>
+</div>
